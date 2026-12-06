@@ -61,7 +61,6 @@ La lampe a deux modes, **blanc** (canal blanc dédié) et **RVB**. Les commandes
 ## Limites connues
 
 - Pas de lecture d'état fiable (la lampe répond aux CTL Get, mais l'état RVB n'est pas relu).
-- L'échelle de température (800–900) a été établie à l'œil ; les valeurs intermédiaires et
-  au-delà de 900 sont peu testées.
+- L'échelle de température (800–900) a été établie à l'œil (voir `docs/PROTOCOL.md`).
 - Cause de l'échec de l'application Android non élucidée.
 - Projet non affilié à Nordlux. À utiliser sur votre propre matériel.

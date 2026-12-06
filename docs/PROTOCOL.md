@@ -45,6 +45,12 @@ D2 11 11 | R | G | B | uv_lo | uv_hi | time | room | brightness(0-100)
 Opcode vendeur 0xD2, société 0x1111 (octets `11 11`), modèle 0x3333. `uv`=0, `time`=4 dans
 l'appli ; `room`=0. Noir (0,0,0) éteint la lampe.
 
+### Échelle de température (vérifiée à l'œil)
+
+Variation continue entre **800** (blanc très chaud, aspect du premier allumage) et **900**
+(blanc froid) ; valeurs testées : 800, 850, 875, 890, 900. Au-delà de 900 (1000, 2200, 6500)
+la lampe reste au blanc froid maximum (saturation). Ce ne sont donc pas des kelvins.
+
 ## Modes
 
 La lampe a un **mode RVB** et un **mode blanc**. Le blanc obtenu en RVB (255,255,255) diffère en
