@@ -1,0 +1,16 @@
+# secrets / état local (clés du réseau mesh)
+state.json
+state.old.json
+# environnement et caches
+venv/
+__pycache__/
+# matériel de rétro-ingénierie (volumineux, binaires tiers)
+*.apk
+apks/
+jadx_out/
+jadx_old/
+analysis/
+mctl/
+# logs et captures
+*.log
+btmon.txt

@@ -1,0 +1,67 @@
+# Harlow — contrôle PC de la Nordlux Harlow (Bluetooth Mesh)
+
+Petit contrôleur Linux pour le plafonnier **Nordlux Harlow (« Harlow 60 RGB »)**, utile
+quand l'application officielle *Nordlux Smart Light* échoue à ajouter la lampe.
+Le projet implémente lui-même le Bluetooth Mesh (provisioning, configuration, contrôle)
+via Bluetooth Low Energy, sans application mobile ni passerelle.
+
+## Installation
+
+```bash
+python3 -m venv venv
+./venv/bin/pip install -r requirements.txt
+```
+
+Il faut un adaptateur Bluetooth LE et BlueZ (Ubuntu : déjà présent). Testé sous Ubuntu, Python 3.14.
+
+## Première utilisation : ajouter la lampe
+
+1. **Réinitialiser la lampe** : 5 cycles rapides interrupteur éteint/allumé, en finissant allumée
+   (la lampe clignote). Elle est alors prête à être provisionnée.
+2. Lancer immédiatement :
+   ```bash
+   ./venv/bin/python setup_lamp.py
+   ```
+   Le script provisionne la lampe avec des clés aléatoires, la configure et écrit `state.json`
+   (**secret** : contient les clés du réseau, ignoré par git).
+
+À refaire après chaque réinitialisation de la lampe.
+
+## Utilisation
+
+```bash
+./venv/bin/python harlow.py on | off
+./venv/bin/python harlow.py level 40         # luminosité du blanc, 1-100
+./venv/bin/python harlow.py temp 0           # 0 = blanc très chaud, 100 = froid
+./venv/bin/python harlow.py white 100 0      # repasse en mode blanc (lum, temp)
+./venv/bin/python harlow.py rgb 255 0 0 80   # couleur 0-255, luminosité 0-100
+```
+
+La lampe a deux modes, **blanc** (canal blanc dédié) et **RVB**. Les commandes
+`on/off/level/temp` agissent sur le blanc ; `rgb` bascule en RVB ; `white` revient au blanc.
+
+## Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `harlow.py` | CLI de contrôle |
+| `setup_lamp.py` | provisioning + configuration en une passe |
+| `provision.py` | provisioning PB-GATT (ECDH P-256, AES-CCM/CMAC) |
+| `configure.py` | Config Client : AppKey, binding des modèles, GATT Proxy |
+| `mesh.py` | couches réseau/transport/accès via GATT Proxy |
+| `meshcrypto.py` | primitives crypto Mesh (s1, k1–k4, CCM) |
+| `probe.py` | envoi d'un message de test nommé (outil de recherche) |
+
+## Documentation
+
+- [`docs/PROTOCOL.md`](docs/PROTOCOL.md) — protocole de la lampe (messages, valeurs, modes)
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — architecture du code et du réseau mesh
+- [`docs/HISTORY.md`](docs/HISTORY.md) — méthode de rétro-ingénierie et problèmes rencontrés
+
+## Limites connues
+
+- Pas de lecture d'état fiable (la lampe répond aux CTL Get, mais l'état RVB n'est pas relu).
+- L'échelle de température (800–900) a été établie à l'œil ; les valeurs intermédiaires et
+  au-delà de 900 sont peu testées.
+- Cause de l'échec de l'application Android non élucidée.
+- Projet non affilié à Nordlux. À utiliser sur votre propre matériel.
