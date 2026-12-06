@@ -103,6 +103,7 @@ class Window(QWidget):
         self.setWindowTitle("Nordlux Harlow")
         self.be = Backend()
         self.color = QColor(255, 255, 255)
+        self.picked = False             # la couleur de la lampe n'est pas relisible : bouton neutre tant qu'on n'a rien choisi
         v = QVBoxLayout(self)
 
         row = QHBoxLayout()
@@ -146,13 +147,16 @@ class Window(QWidget):
         return s
 
     def update_color_button(self):
+        if not self.picked:
+            self.cbtn.setStyleSheet(""); self.cbtn.setText("Choisir la couleur… (actuelle inconnue)"); return
+        self.cbtn.setText("Choisir la couleur…")
         c = self.color
         self.cbtn.setStyleSheet(f"background-color: {c.name()}; color: {'black' if c.lightness() > 128 else 'white'};")
 
     def pick(self):
         c = QColorDialog.getColor(self.color, self, "Couleur")
         if c.isValid():
-            self.color = c; self.update_color_button(); self.send_color()
+            self.color = c; self.picked = True; self.update_color_button(); self.send_color()
 
     def send_white(self):
         self.be.submit(self.be.white, self.bri.value(), self.tmp.value())
