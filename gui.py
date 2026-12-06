@@ -142,6 +142,8 @@ class Window(QWidget):
         self.be.submit(self.be.color, c.red(), c.green(), c.blue(), self.cbri.value())
 
     def closeEvent(self, e):
+        self.hide()                       # la fenêtre disparaît tout de suite ;
+        QApplication.processEvents()      # la déconnexion BLE (quelques s) se fait ensuite
         fut = asyncio.run_coroutine_threadsafe(self.be.close(), self.be.loop)
         try: fut.result(5)
         except Exception: pass
