@@ -45,6 +45,7 @@ Le passage RVB → blanc prend ~4 s (off puis on).
 ./venv/bin/python harlow.py temp 0           # 0 = blanc très chaud, 100 = froid
 ./venv/bin/python harlow.py white 100 0      # repasse en mode blanc (lum, temp)
 ./venv/bin/python harlow.py rgb 255 0 0 80   # couleur 0-255, luminosité 0-100
+./venv/bin/python harlow.py status           # allumée ?, mode, luminosité et température du blanc
 ```
 
 La lampe a deux modes, **blanc** (canal blanc dédié) et **RVB**. Les commandes
@@ -71,7 +72,7 @@ La lampe a deux modes, **blanc** (canal blanc dédié) et **RVB**. Les commandes
 
 ## Limites connues
 
-- Pas de lecture d'état fiable (la lampe répond aux CTL Get, mais l'état RVB n'est pas relu).
+- `status` relit allumée/éteinte, le mode et le blanc ; la couleur RVB n'est pas relue.
 - L'échelle de température (800–900) a été établie à l'œil (voir `docs/PROTOCOL.md`).
 - Cause de l'échec de l'application Android non élucidée.
 - Projet non affilié à Nordlux. À utiliser sur votre propre matériel.

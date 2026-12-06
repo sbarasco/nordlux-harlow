@@ -51,6 +51,14 @@ Variation continue entre **800** (blanc très chaud, aspect du premier allumage)
 (blanc froid) ; valeurs testées : 800, 850, 875, 890, 900. Au-delà de 900 (1000, 2200, 6500)
 la lampe reste au blanc froid maximum (saturation). Ce ne sont donc pas des kelvins.
 
+## Lecture d'état
+
+- Light CTL Get `82 5D` → status `82 60` : lightness u16, temperature u16 (valeurs brutes ci-dessus).
+- Generic OnOff Get `82 01` → status `82 04` : 0/1.
+- La température lue vaut **901 en mode RVB**, ce qui permet de détecter le mode. La couleur RVB
+  et sa luminosité ne sont pas relues (aucun Get connu).
+- Lightness Get `82 4B` → `82 4E` et CTL Temperature Get élément 1 `82 61` → `82 66` répondent aussi.
+
 ## Modes
 
 La lampe a un **mode RVB** et un **mode blanc**. Le blanc obtenu en RVB (255,255,255) diffère en

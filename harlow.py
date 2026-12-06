@@ -5,6 +5,7 @@
   harlow.py level <1-100>          luminosité du blanc
   harlow.py temp <0-100>           0 = blanc très chaud, 100 = blanc froid
   harlow.py white [lum] [temp]     repasse en mode blanc (défaut 100 / 50)
+  harlow.py status                 état : allumée ?, mode, luminosité/température du blanc
   harlow.py rgb <r> <g> <b> [lum]  couleur (0-255), lum 0-100 (défaut 100)
 Prérequis : python setup_lamp.py (une fois, après réinitialisation de la lampe).
 """
@@ -38,6 +39,16 @@ async def run(args):
         elif cmd == "rgb":
             r, g, b = (clamp(x, 0, 255) for x in args[1:4])
             await send(rgb(r, g, b, clamp(args[4], 0, 100) if len(args) > 4 else 100))
+        elif cmd == "status":
+            ctl_s = await m.request(a, b"\x82\x5d", b"\x82\x60", timeout=5)
+            onoff = await m.request(a, b"\x82\x01", b"\x82\x04", timeout=5)
+            lum, t = int.from_bytes(ctl_s[2:4], "little"), int.from_bytes(ctl_s[4:6], "little")
+            pct = clamp((t - T_MIN) * 100 / (T_MAX - T_MIN), 0, 100)
+            print(f"allumée : {'oui' if onoff[2] else 'non'}")
+            if t > T_MAX:   # la lampe rapporte 901 quand elle est en mode RVB
+                print("mode : RVB (couleur et luminosité RVB non relues)")
+            else:
+                print(f"mode : blanc, luminosité {lum} %, température {pct:.0f}/100 (0=chaud, 100=froid)")
         else:
             print(__doc__); return 1
         await asyncio.sleep(1)
