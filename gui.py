@@ -174,7 +174,10 @@ class Window(QWidget):
         super().closeEvent(e)
 
 
-if __name__ == "__main__":
+def main():
     app = QApplication(sys.argv)
     w = Window(); w.resize(460, 330); w.show()
     sys.exit(app.exec())
+
+if __name__ == "__main__":
+    main()

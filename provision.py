@@ -1,5 +1,5 @@
 """Provisioning PB-GATT d'une lampe Bluetooth Mesh. Écrit state.json."""
-import asyncio, json, os, sys
+import asyncio, json, os, shutil, sys
 from bleak import BleakClient, BleakScanner
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives import serialization
@@ -8,7 +8,18 @@ from meshcrypto import *
 PROV_SVC = "00001827-0000-1000-8000-00805f9b34fb"
 DATA_IN = "00002adb-0000-1000-8000-00805f9b34fb"
 DATA_OUT = "00002adc-0000-1000-8000-00805f9b34fb"
-STATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "state.json")
+CONFIG_DIR = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "harlow")
+STATE = os.path.join(CONFIG_DIR, "state.json")        # contient les clés du réseau : secret
+_LEGACY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "state.json")
+
+def _prepare_config():
+    os.makedirs(CONFIG_DIR, mode=0o700, exist_ok=True)
+    if not os.path.exists(STATE) and os.path.exists(_LEGACY):   # ancien emplacement (dossier du projet)
+        shutil.copy2(_LEGACY, STATE)
+        print("état migré vers", STATE)
+    if os.path.exists(STATE):
+        os.chmod(STATE, 0o600)
+_prepare_config()
 
 
 class ProxyLink:
@@ -100,7 +111,7 @@ async def provision(dev, unicast=0x0010):
         n = caps[0]
     state = dict(address=address, netkey=netkey.hex(), appkey=os.urandom(16).hex(), devkey=dev_key.hex(),
                  unicast=unicast, elements=n, ivindex=0, seq=1, our_addr=0x0001)
-    json.dump(state, open(STATE, "w"), indent=2)
+    json.dump(state, open(STATE, "w"), indent=2); os.chmod(STATE, 0o600)
     print("état sauvegardé dans", STATE)
     return state
 

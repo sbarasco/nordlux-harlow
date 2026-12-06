@@ -6,8 +6,10 @@
   harlow.py temp <0-100>           0 = blanc très chaud, 100 = blanc froid
   harlow.py white [lum] [temp]     repasse en mode blanc (défaut 100 / 50)
   harlow.py status                 état : allumée ?, mode, luminosité/température du blanc
+  harlow.py gui                    fenêtre graphique
+  harlow.py setup                  ajoute la lampe au réseau (après réinitialisation)
   harlow.py rgb <r> <g> <b> [lum]  couleur (0-255), lum 0-100 (défaut 100)
-Prérequis : python setup_lamp.py (une fois, après réinitialisation de la lampe).
+Prérequis : harlow.py setup (une fois, après réinitialisation de la lampe).
 """
 import asyncio, sys
 from mesh import Mesh
@@ -53,5 +55,14 @@ async def run(args):
             print(__doc__); return 1
         await asyncio.sleep(1)
 
+def main():
+    a = sys.argv[1:]
+    if a[:1] == ["gui"]:                # imports différés : Qt n'est chargé que pour la GUI
+        import gui; gui.main()
+    elif a[:1] == ["setup"]:
+        import setup_lamp; setup_lamp.run()
+    else:
+        sys.exit(asyncio.run(run(a)) or 0)
+
 if __name__ == "__main__":
-    sys.exit(asyncio.run(run(sys.argv[1:])) or 0)
+    main()

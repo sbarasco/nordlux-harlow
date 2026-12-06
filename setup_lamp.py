@@ -26,4 +26,8 @@ async def main():
         await configure(m)
     print("lampe configurée")
 
-asyncio.run(main())
+def run():
+    asyncio.run(main())
+
+if __name__ == "__main__":
+    run()

@@ -14,10 +14,28 @@ python3 -m venv venv
 
 Il faut un adaptateur Bluetooth LE et BlueZ (Ubuntu : déjà présent). Testé sous Ubuntu, Python 3.14.
 
+## Binaire autonome (PyInstaller)
+
+```bash
+./build.sh                      # produit dist/harlow/ (~175 Mo, interpréteur et dépendances inclus)
+dist/harlow/harlow status       # mêmes commandes que harlow.py
+dist/harlow/harlow gui          # interface graphique
+dist/harlow/harlow setup        # ajout de la lampe (après réinitialisation)
+```
+
+Le dossier `dist/harlow/` est déplaçable tel quel (lancer `harlow` à l'intérieur). BlueZ doit être présent
+sur la machine. Binaire lié à la glibc de la machine de build.
+
+## Configuration
+
+L'état du réseau (clés, compteur de séquence) est dans `~/.config/harlow/state.json`
+(`$XDG_CONFIG_HOME` respecté, droits 600). Un ancien `state.json` du dossier du projet est copié
+automatiquement au premier lancement. **Secret : ne jamais le partager.**
+
 ## Interface graphique
 
 ```bash
-./venv/bin/python gui.py
+./venv/bin/python harlow.py gui
 ```
 
 Fenêtre Qt (PySide6) : allumer/éteindre, curseurs de luminosité et de température du blanc,
@@ -30,10 +48,10 @@ Le passage RVB → blanc prend ~4 s (off puis on).
    (la lampe clignote). Elle est alors prête à être provisionnée.
 2. Lancer immédiatement :
    ```bash
-   ./venv/bin/python setup_lamp.py
+   ./venv/bin/python harlow.py setup
    ```
-   Le script provisionne la lampe avec des clés aléatoires, la configure et écrit `state.json`
-   (**secret** : contient les clés du réseau, ignoré par git).
+   Le script provisionne la lampe avec des clés aléatoires, la configure et écrit
+   `~/.config/harlow/state.json` (**secret** : contient les clés du réseau).
 
 À refaire après chaque réinitialisation de la lampe.
 
