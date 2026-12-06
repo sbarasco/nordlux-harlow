@@ -5,7 +5,7 @@ import asyncio, os, sys, threading
 # Pour forcer Wayland : QT_QPA_PLATFORM=wayland python gui.py
 os.environ.setdefault("QT_QPA_PLATFORM", "xcb")
 from PySide6.QtCore import Qt, QTimer, Signal, QObject
-from PySide6.QtGui import QColor
+from PySide6.QtGui import QColor, QIcon
 from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QPushButton,
                                QSlider, QLabel, QColorDialog, QGroupBox)
 from mesh import Mesh
@@ -176,6 +176,10 @@ class Window(QWidget):
 
 def main():
     app = QApplication(sys.argv)
+    app.setApplicationName("harlow")                  # WM_CLASS = « harlow » : associe la fenêtre au lanceur
+    app.setDesktopFileName("harlow")
+    base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+    app.setWindowIcon(QIcon(os.path.join(base, "assets", "harlow.svg")))
     w = Window(); w.resize(460, 330); w.show()
     sys.exit(app.exec())
 

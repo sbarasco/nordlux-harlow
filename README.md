@@ -23,7 +23,15 @@ dist/harlow/harlow gui          # interface graphique
 dist/harlow/harlow setup        # ajout de la lampe (après réinitialisation)
 ```
 
-Le dossier `dist/harlow/` est déplaçable tel quel (lancer `harlow` à l'intérieur). BlueZ doit être présent
+Sans argument, `harlow` ouvre la fenêtre graphique ; `harlow --help` liste les commandes.
+
+**Lanceur de bureau** (menu des applications, avec icône) :
+
+```bash
+./install-desktop.sh     # écrit ~/.local/share/applications/harlow.desktop et l'icône
+```
+
+À refaire si `dist/harlow/` est déplacé. Le dossier `dist/harlow/` est déplaçable tel quel (lancer `harlow` à l'intérieur). BlueZ doit être présent
 sur la machine. Binaire lié à la glibc de la machine de build.
 
 ## Configuration
@@ -75,6 +83,7 @@ La lampe a deux modes, **blanc** (canal blanc dédié) et **RVB**. Les commandes
 |---|---|
 | `harlow.py` | CLI de contrôle |
 | `gui.py` | fenêtre Qt (PySide6) |
+| `build.sh`, `install-desktop.sh`, `assets/` | binaire PyInstaller, lanceur de bureau, icône |
 | `setup_lamp.py` | provisioning + configuration en une passe |
 | `provision.py` | provisioning PB-GATT (ECDH P-256, AES-CCM/CMAC) |
 | `configure.py` | Config Client : AppKey, binding des modèles, GATT Proxy |

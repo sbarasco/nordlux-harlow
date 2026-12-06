@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Contrôle de la Nordlux Harlow (Bluetooth Mesh) depuis le PC.
 
+  harlow.py                        (sans argument) ouvre la fenêtre graphique
+  harlow.py -h | --help            cette aide
   harlow.py on | off
   harlow.py level <1-100>          luminosité du blanc
   harlow.py temp <0-100>           0 = blanc très chaud, 100 = blanc froid
@@ -57,7 +59,9 @@ async def run(args):
 
 def main():
     a = sys.argv[1:]
-    if a[:1] == ["gui"]:                # imports différés : Qt n'est chargé que pour la GUI
+    if a[:1] in (["-h"], ["--help"], ["help"]):
+        print(__doc__)
+    elif not a or a[:1] == ["gui"]:     # sans argument : interface graphique (imports différés, Qt chargé à la demande)
         import gui; gui.main()
     elif a[:1] == ["setup"]:
         import setup_lamp; setup_lamp.run()

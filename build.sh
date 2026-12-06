@@ -6,5 +6,6 @@ cd "$(dirname "$0")"
 ./venv/bin/pyinstaller --noconfirm --clean --name harlow --onedir \
     --collect-submodules bleak --hidden-import dbus_fast \
     --exclude-module tkinter --exclude-module PySide6.QtWebEngineCore \
+    --add-data assets/harlow.svg:assets \
     harlow.py
 echo "OK : dist/harlow/harlow"
