@@ -14,6 +14,16 @@ python3 -m venv venv
 
 Il faut un adaptateur Bluetooth LE et BlueZ (Ubuntu : déjà présent). Testé sous Ubuntu, Python 3.14.
 
+## Interface graphique
+
+```bash
+./venv/bin/python gui.py
+```
+
+Fenêtre Qt (PySide6) : allumer/éteindre, curseurs de luminosité et de température du blanc,
+sélecteur de couleur RVB avec luminosité. La connexion BLE reste ouverte et se rétablit seule.
+Le passage RVB → blanc prend ~4 s (off puis on).
+
 ## Première utilisation : ajouter la lampe
 
 1. **Réinitialiser la lampe** : 5 cycles rapides interrupteur éteint/allumé, en finissant allumée
@@ -45,6 +55,7 @@ La lampe a deux modes, **blanc** (canal blanc dédié) et **RVB**. Les commandes
 | Fichier | Rôle |
 |---|---|
 | `harlow.py` | CLI de contrôle |
+| `gui.py` | fenêtre Qt (PySide6) |
 | `setup_lamp.py` | provisioning + configuration en une passe |
 | `provision.py` | provisioning PB-GATT (ECDH P-256, AES-CCM/CMAC) |
 | `configure.py` | Config Client : AppKey, binding des modèles, GATT Proxy |
