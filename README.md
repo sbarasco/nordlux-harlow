@@ -8,8 +8,7 @@ via Bluetooth Low Energy, sans application mobile ni passerelle.
 ## Installation
 
 ```bash
-python3 -m venv venv
-./venv/bin/pip install -r requirements.txt
+./install.sh        # crée venv/ et installe requirements.txt
 ```
 
 Il faut un adaptateur Bluetooth LE et BlueZ (Ubuntu : déjà présent). Testé sous Ubuntu, Python 3.14.
