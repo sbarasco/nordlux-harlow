@@ -15,6 +15,7 @@ from harlow import ctl, rgb, T_MIN, T_MAX, HOLD_BRI, HOLD_T
 class Backend(QObject):
     """Boucle asyncio dans un thread, connexion mesh persistante, reconnexion automatique."""
     status = Signal(str)
+    state = Signal(object)      # (allumée, mode, luminosité %, température 0-100)
 
     def __init__(self):
         super().__init__()
@@ -79,6 +80,17 @@ class Backend(QObject):
         await self._send(rgb(r, g, b, bri))
         self.mode = "rgb"
 
+    async def read_state(self):
+        a = self.m.st["unicast"]
+        c = await self.m.request(a, b"\x82\x5d", b"\x82\x60", timeout=5)
+        o = await self.m.request(a, b"\x82\x01", b"\x82\x04", timeout=5)
+        lum, t = int.from_bytes(c[2:4], "little"), int.from_bytes(c[4:6], "little")
+        mode = "rgb" if t > T_MAX else "white"
+        self.mode = mode
+        pct = max(0, min(100, round((t - T_MIN) * 100 / (T_MAX - T_MIN))))
+        self.state.emit((bool(o[2]), mode, lum, pct))
+        self.status.emit("Connecté — état lu : " + ("allumée" if o[2] else "éteinte") + f", mode {'RVB' if mode == 'rgb' else 'blanc'}")
+
     async def close(self):
         if self.m:
             await self.m.__aexit__()
@@ -111,12 +123,20 @@ class Window(QWidget):
 
         self.lbl = QLabel("Prêt"); v.addWidget(self.lbl)
         self.be.status.connect(self.lbl.setText)
+        self.be.state.connect(self.apply_state)
         self._wt = QTimer(self, singleShot=True, interval=250, timeout=self.send_white)
         self._ct = QTimer(self, singleShot=True, interval=250, timeout=self.send_color)
         self.bri.valueChanged.connect(lambda _: self._wt.start())
         self.tmp.valueChanged.connect(lambda _: self._wt.start())
         self.cbri.valueChanged.connect(lambda _: self._ct.start())
         self.update_color_button()
+        self.be.submit(self.be.read_state)      # lit l'état de la lampe au démarrage
+
+    def apply_state(self, st):
+        on, mode, lum, pct = st
+        if mode == "white":                 # en RVB, la couleur n'est pas relisible : curseurs inchangés
+            for s, v in ((self.bri, max(1, min(100, lum))), (self.tmp, pct)):
+                s.blockSignals(True); s.setValue(v); s.blockSignals(False)
 
     def _slider(self, layout, name, lo, hi, val, left, right, slot=None):
         h = QHBoxLayout()
