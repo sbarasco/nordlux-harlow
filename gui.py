@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Fenêtre de contrôle (Qt / PySide6) pour la Nordlux Harlow.  usage: python gui.py"""
-import asyncio, sys, threading
+import asyncio, os, sys, threading
+# Qt en X11/XWayland par défaut : le mode Wayland natif a coïncidé avec un plantage de gnome-shell.
+# Pour forcer Wayland : QT_QPA_PLATFORM=wayland python gui.py
+os.environ.setdefault("QT_QPA_PLATFORM", "xcb")
 from PySide6.QtCore import Qt, QTimer, Signal, QObject
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QPushButton,
