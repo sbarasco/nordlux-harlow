@@ -29,7 +29,7 @@ class ProxyLink:
 
     async def send(self, pdu: bytes, ptype=None):
         ptype = self.ptype if ptype is None else ptype
-        mx = max(self.c.mtu_size - 3, 20) - 1
+        mx = 19  # MTU ATT par défaut (23) : 20 octets utiles moins l'octet SAR ; valeur sûre, sans négociation
         chunks = [pdu[i:i + mx] for i in range(0, len(pdu), mx)] or [b""]
         async with self.lock:  # jamais d'entrelacement de fragments entre deux PDU
             for i, ch in enumerate(chunks):
