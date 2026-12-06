@@ -12,7 +12,7 @@ meshcrypto.py : s1, k1, k2, k3, k4, AES-CMAC, AES-CCM
 
 - Un seul réseau, NetKey et AppKey aléatoires (index 0), IV index 0.
 - Nous : adresse `0x0001` ; lampe : `0x0010` (éléments `0x0010`, `0x0011`).
-- `state.json` : adresse BLE, netkey, appkey, devkey, unicast, éléments, iv index, seq.
+- `~/.config/harlow/state.json` : adresse BLE, netkey, appkey, devkey, unicast, éléments, iv index, seq.
   **Secret** — ne pas committer.
 
 ## Modules
